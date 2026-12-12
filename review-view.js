@@ -187,14 +187,15 @@ function createReviewModule() {
     .gr-tree-deleted, .gr-tree-status-deleted { color: var(--dsw-alias-state-error-primary); }
     .gr-tree-status-modified, .gr-tree-status-renamed { color: var(--dsw-alias-state-warn-primary); }
     .gr-split { min-width: 0; overflow: auto; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
-    .gr-split-table { width: 100%; table-layout: fixed; border-spacing: 0; border-collapse: separate; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 4; }
+    .gr-split-table { width: 100%; table-layout: fixed; border-spacing: 0; border-collapse: collapse; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 4; }
+    .dsh-git-review .gr-split-table tr, .dsh-git-review .gr-split-table td { border: 0; border-radius: 0; box-shadow: none; }
     .gr-split-number-column { width: 4.5em; }
     .gr-split-table th { padding: 5px 8px; text-align: start; font-weight: 500; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-1); }
     .gr-split-table thead th { border-bottom: 1px solid var(--dsw-alias-border-l1); }
     .gr-split-table td { padding: 0; vertical-align: top; }
     .gr-split-table .gr-split-number { padding-inline: 4px 8px; text-align: end; user-select: none; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
     .gr-split-table .gr-split-text { padding-inline: 8px; }
-    .gr-split-text code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+    .dsh-git-review .gr-split-table .gr-split-text code { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
     .gr-split-addition { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 13%, var(--dsw-alias-bg-base)); }
     .gr-split-deletion { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 13%, var(--dsw-alias-bg-base)); }
     .gr-split-empty { background: var(--dsw-alias-bg-layer-1); }

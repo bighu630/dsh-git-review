@@ -192,14 +192,15 @@ window.__ModuleLoader__.load({
     .gr-tree-deleted, .gr-tree-status-deleted { color: var(--dsw-alias-state-error-primary); }
     .gr-tree-status-modified, .gr-tree-status-renamed { color: var(--dsw-alias-state-warn-primary); }
     .gr-split { min-width: 0; overflow: auto; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); }
-    .gr-split-table { width: 100%; table-layout: fixed; border-spacing: 0; border-collapse: separate; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 4; }
+    .gr-split-table { width: 100%; table-layout: fixed; border-spacing: 0; border-collapse: collapse; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 4; }
+    .dsh-git-review .gr-split-table tr, .dsh-git-review .gr-split-table td { border: 0; border-radius: 0; box-shadow: none; }
     .gr-split-number-column { width: 4.5em; }
     .gr-split-table th { padding: 5px 8px; text-align: start; font-weight: 500; color: var(--dsw-alias-label-secondary); background: var(--dsw-alias-bg-layer-1); }
     .gr-split-table thead th { border-bottom: 1px solid var(--dsw-alias-border-l1); }
     .gr-split-table td { padding: 0; vertical-align: top; }
     .gr-split-table .gr-split-number { padding-inline: 4px 8px; text-align: end; user-select: none; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
     .gr-split-table .gr-split-text { padding-inline: 8px; }
-    .gr-split-text code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+    .dsh-git-review .gr-split-table .gr-split-text code { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
     .gr-split-addition { background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 13%, var(--dsw-alias-bg-base)); }
     .gr-split-deletion { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 13%, var(--dsw-alias-bg-base)); }
     .gr-split-empty { background: var(--dsw-alias-bg-layer-1); }
@@ -372,15 +373,11 @@ window.__ModuleLoader__.load({
         h('rect', { x: 3, y: 4, width: 18, height: 16, rx: 3 }), h('path', { d: 'M7 10h5m-2.5-2.5v5M13 15h4' }));
     }
     return {
-      inject: ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight'],
+      inject: ['slots', 'locale', 'sidebarRightTabs'],
       apply(ctx) {
         for (const [locale, dictionary] of Object.entries(dictionaries)) ctx.effect(() => ctx.locale.register(kind, locale, dictionary));
         const title = () => ctx.locale.bind(kind)('title');
         ctx.effect(() => ctx.sidebarRightTabs.register({ id, kind, title, keepMounted: true, guide: [{ id: kind, order: 30, title, description: () => ctx.locale.bind(kind)('guide'), icon: Icon }] }));
-        const launcher = 'conversation.session.header.utilities';
-        ctx.slots.inject(launcher, () => ctx.slots.register({ name: launcher, id: kind, order: 80, locale: kind }, function OpenReview({ t }) {
-          return h('button', { type: 'button', title: t('title'), onClick: () => ctx.sidebarRight.openTab(kind), style: { display: 'inline-flex', alignItems: 'center', gap: 4, border: '1px solid var(--dsw-alias-border-l1)', borderRadius: 7, padding: '4px 6px', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', font: 'inherit', cursor: 'pointer' } }, h(Icon, { size: 16 }), t('title'));
-        }));
         function Body({ sessionId, useTabInfo, t }) {
           const { tab } = useTabInfo();
           return h(Review, { key: sessionId, ctx, sessionId, tab, t });
