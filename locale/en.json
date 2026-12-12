@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Git review",
+    "description": "Discover Git repositories in the current directory and its descendants. Review uncommitted changes by default, compare branches or commits, and navigate a file tree beside a split diff in the right sidebar."
+  }
+}
