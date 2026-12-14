@@ -1,6 +1,13 @@
 import { GitReviewReader } from './git-reader.js';
 
-export const inject = ['webServer', 'agents', 'tools', 'fs', 'subprocess', 'sandbox', 'sandboxPolicy', 'workingDirectory'];
+export const inject = ['agents', 'tools', 'fs', 'subprocess', 'sandbox', 'sandboxPolicy', 'workingDirectory'];
+
+const ROUTE_PATH = '/api/local-git-review/v2/read';
+const HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: HEADERS });
+}
 
 export function apply(ctx) {
   const reader = new GitReviewReader(ctx);
@@ -29,25 +36,61 @@ export function apply(ctx) {
       return JSON.parse(JSON.stringify(await reader.read(exec.agent, args, exec.signal)));
     },
   });
-  ctx.effect(() => ctx.webServer.register({
-    kind: 'exact', path: '/api/local-git-review/v2/read', auth: 'required',
-    resource: async (request, peer) => {
-      const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
-      if (peer?.principal.kind !== 'owner') {
-        return new Response(JSON.stringify({ error: 'Git review requires owner access' }), { status: 403, headers });
-      }
-      try {
-        const url = new URL(request.url);
-        const agent = ctx.agents.get(url.searchParams.get('session'));
-        if (!agent) return new Response(JSON.stringify({ error: 'The session is not open' }), { status: 409, headers });
-        const input = url.searchParams.get('request');
-        if (!input || input.length > 8192) throw new Error('Invalid Git review request');
-        const signal = AbortSignal.any([request.signal, peer.signal]);
-        const value = await reader.read(agent, JSON.parse(input), signal);
-        return new Response(JSON.stringify(value), { headers });
-      } catch (error) {
-        return new Response(JSON.stringify({ error: error instanceof Error ? error.message : String(error) }), { status: 400, headers });
-      }
-    },
-  }));
+
+  const handleRead = async (request, signal) => {
+    try {
+      const url = new URL(request.url);
+      const agent = ctx.agents.get(url.searchParams.get('session'));
+      if (!agent) return jsonResponse({ error: 'The session is not open' }, 409);
+      const input = url.searchParams.get('request');
+      if (!input || input.length > 8192) throw new Error('Invalid Git review request');
+      const value = await reader.read(agent, JSON.parse(input), signal);
+      return jsonResponse(value);
+    } catch (error) {
+      return jsonResponse({ error: error instanceof Error ? error.message : String(error) }, 400);
+    }
+  };
+
+  let usingConnectionFetch = false;
+  let disposeWebRoute = null;
+
+  ctx.inject(['connection'], (scope) => {
+    if (typeof scope.connection.fetch?.register !== 'function') return;
+    usingConnectionFetch = true;
+    disposeWebRoute?.();
+    disposeWebRoute = null;
+    scope.effect(() => {
+      const dispose = scope.connection.fetch.register({
+        path: ROUTE_PATH,
+        methods: ['GET'],
+        requestBody: 'buffered',
+        fetch: request => handleRead(request, request.signal),
+      });
+      return async () => {
+        usingConnectionFetch = false;
+        await dispose();
+      };
+    });
+  });
+
+  ctx.inject(['webServer'], (scope) => {
+    if (usingConnectionFetch || typeof ctx.get?.('connection')?.fetch?.register === 'function') return;
+    scope.effect(() => {
+      const dispose = scope.webServer.register({
+        kind: 'exact', path: ROUTE_PATH, auth: 'required',
+        resource: async (request, peer) => {
+          if (peer?.principal.kind !== 'owner') {
+            return jsonResponse({ error: 'Git review requires owner access' }, 403);
+          }
+          const signal = peer.signal ? AbortSignal.any([request.signal, peer.signal]) : request.signal;
+          return handleRead(request, signal);
+        },
+      });
+      disposeWebRoute = dispose;
+      return () => {
+        if (disposeWebRoute === dispose) disposeWebRoute = null;
+        dispose();
+      };
+    });
+  });
 }

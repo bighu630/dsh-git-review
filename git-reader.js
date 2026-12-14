@@ -106,7 +106,7 @@ export class GitReviewReader {
             continue;
           }
           for (const entry of entries) {
-            if (entry.type !== 'directory' || SKIP.has(entry.name) || !fs.contains(workspace, entry.target)) continue;
+            if (entry.type !== 'directory' || SKIP.has(entry.name)) continue;
             queue.push({ target: entry.target, path: item.path === '.' ? entry.name : `${item.path}/${entry.name}`, depth: item.depth + 1 });
           }
         } catch (error) {
@@ -118,9 +118,9 @@ export class GitReviewReader {
       return { repositories, warnings };
     }
     const relative = request.repository ?? '.';
-    if (typeof relative !== 'string' || relative.includes('\0') || /^(?:[\\/]|[a-z]:)/i.test(relative)) throw new Error('Repository must be a relative path');
+    if (typeof relative !== 'string' || relative.includes('\0') || /^(?:[\\/]|[a-z]:|~(?:$|[\\/]))/i.test(relative)) throw new Error('Repository must be a relative path');
+    if (relative.split(/[\\/]/).includes('..')) throw new Error('Repository is outside the session directory');
     const target = await fs.resolve(relative, { cwd, signal });
-    if (!fs.contains(workspace, target)) throw new Error('Repository is outside the session directory');
     const directory = fs.processPath(target);
     const rootResult = await git(directory, ['rev-parse', '--show-toplevel']);
     const root = fs.processPath(await fs.resolve(rootResult.text.trim(), { cwd: directory, signal }));
