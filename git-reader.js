@@ -18,10 +18,11 @@ function parseHunks(patch) {
   let additions = 0;
   let deletions = 0;
   for (const line of patch.split('\n')) {
-    const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
+    const match = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(line);
     if (match) {
       current = { oldStart: Number(match[1]), oldLines: Number(match[2] ?? 1),
-        newStart: Number(match[3]), newLines: Number(match[4] ?? 1), lines: [] };
+        newStart: Number(match[3]), newLines: Number(match[4] ?? 1),
+        header: match[5]?.trim() || '', lines: [] };
       hunks.push(current);
     } else if (current && /^[ +\\-]/.test(line)) {
       current.lines.push(line);
