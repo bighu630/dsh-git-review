@@ -1,9 +1,9 @@
 {
   "name": "@local/dsh-git-review",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
-  "engines": { "dsh": "^0.2.1" },
+  "engines": { "dsh": "^0.2.1 || ^0.3.0-rc.0" },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
